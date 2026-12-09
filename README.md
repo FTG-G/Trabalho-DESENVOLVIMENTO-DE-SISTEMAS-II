@@ -154,7 +154,7 @@ O **BiGo** é um sistema composto por um aplicativo móvel para os ciclistas e u
 - Dados de cartão não são armazenados pelo sistema; apenas tokens fornecidos pelo gateway.
 - A comunicação entre aplicativo, servidor e bicicleta deve ser criptografada.
 
-### Diagrama de casos de uso (UML)
+### Diagrama de casos de uso:
 
 
 ```mermaid
