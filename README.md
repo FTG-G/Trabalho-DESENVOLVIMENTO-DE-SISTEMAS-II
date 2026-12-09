@@ -161,30 +161,26 @@ O **BiGo** é um sistema composto por um aplicativo móvel para os ciclistas e u
 flowchart LR
     C(["👤 Ciclista"])
     O(["👤 Operador"])
-    T(["👤 Técnico de Manutenção"])
     G(["⚙️ Gateway de Pagamento"])
 
     subgraph BikeGo["Sistema BikeGo"]
-        UC01(["UC01 Cadastrar-se e autenticar-se"])
-        UC02(["UC02 Localizar estações e bicicletas"])
-        UC03(["UC03 Reservar bicicleta"])
-        UC04(["UC04 Iniciar aluguel"])
-        UC05(["UC05 Devolver bicicleta"])
-        UC06(["UC06 Gerenciar formas de pagamento"])
-        UC07(["UC07 Consultar histórico e recibos"])
-        UC08(["UC08 Reportar problema"])
-        UC09(["UC09 Gerenciar estações e bicicletas"])
-        UC10(["UC10 Definir planos e tarifas"])
-        UC11(["UC11 Acompanhar frota e relatórios"])
-        UC12(["UC12 Atender solicitações e bloquear usuários"])
-        UC13(["UC13 Consultar chamados de manutenção"])
-        UC14(["UC14 Registrar manutenção e liberar bicicleta"])
+        UC01(["Cadastrar-se e autenticar-se"])
+        UC02(["Localizar estações e bicicletas"])
+        UC03(["Reservar bicicleta"])
+        UC04(["Iniciar aluguel"])
+        UC05(["Devolver bicicleta"])
+        UC06(["Gerenciar formas de pagamento"])
+        UC07(["Consultar histórico e recibos"])
+        UC08(["Reportar problema"])
+        UC09(["Gerenciar estações e bicicletas"])
+        UC10(["Definir planos e tarifas"])
+        UC11(["Acompanhar frota e relatórios"])
+        UC12(["Atender solicitações e bloquear usuários"])
         VP(["Validar pagamento"])
     end
 
     C --- UC01 & UC02 & UC03 & UC04 & UC05 & UC06 & UC07 & UC08
     O --- UC09 & UC10 & UC11 & UC12
-    T --- UC13 & UC14
 
     UC04 -. "«include»" .-> UC01
     UC04 -. "«include»" .-> VP
