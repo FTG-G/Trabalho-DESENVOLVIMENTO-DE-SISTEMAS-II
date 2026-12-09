@@ -139,8 +139,8 @@ O **BiGo** é um sistema composto por um aplicativo móvel para os ciclistas e u
 
 **Fluxos alternativos**
 
-- QR Code ilegível (passo 3):** o ciclista informa manualmente o código numérico impresso na bicicleta e o fluxo retorna ao passo 4.
-- Lanterna/câmera indisponível:** o sistema oferece a digitação do código (como em A2).
+- QR Code ilegível: o ciclista informa manualmente o código numérico impresso na bicicleta e o fluxo retorna ao passo 4.
+- Lanterna/câmera indisponível: o sistema oferece a digitação do código (como em A2).
 
 **Regras de negócio relacionadas**
 
