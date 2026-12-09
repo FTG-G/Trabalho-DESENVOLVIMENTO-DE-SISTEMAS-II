@@ -163,7 +163,7 @@ flowchart LR
     O(["👤 Operador"])
     G(["⚙️ Gateway de Pagamento"])
 
-    subgraph BikeGo["Sistema BikeGo"]
+    subgraph BiGo["Sistema BiGo"]
         UC01(["Cadastrar-se e autenticar-se"])
         UC02(["Localizar estações e bicicletas"])
         UC03(["Reservar bicicleta"])
@@ -183,11 +183,8 @@ flowchart LR
     O --- UC09 & UC10 & UC11 & UC12
 
     UC04 -. "«include»" .-> UC01
-    UC04 -. "«include»" .-> VP
     UC05 -. "«include»" .-> VP
-    UC06 -. "«include»" .-> VP
     UC03 -. "«include»" .-> UC02
     UC03 -. "«extend»" .-> UC04
-    UC13 -. "«extend»" .-> UC08
     VP --- G
 ```
