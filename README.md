@@ -126,8 +126,6 @@ classDiagram
 #### Controller
 
 - **Como foi aplicado:** o `IniciarAluguelController` recebe a operação de sistema `iniciarAluguel` vinda do aplicativo e coordena o fluxo: busca os objetos, chama as validações, aciona o pagamento e a trava e persiste o resultado. É um **controlador de caso de uso**, ou seja, trata todos os eventos de sistema de um mesmo caso de uso (UC04).
-- **Por quê:** a interface do aplicativo não deve conter lógica de negócio nem conhecer as classes do domínio. O controlador é o primeiro objeto fora da interface que recebe a mensagem e delega o trabalho. Além disso, ele não faz o trabalho de negócio, apenas **orquestra**; as regras ficam nos objetos de domínio. Isso mantém o controlador pequeno e evita que ele vire uma classe "faz tudo".
-- **Alternativa descartada:** usar um controlador geral para todo o sistema (`SistemaBikeGo`) geraria baixa coesão e uma classe enorme.
 
 #### Especialista na Informação
 
@@ -135,12 +133,12 @@ classDiagram
   - `Ciclista` conhece suas pendências, seu bloqueio, seus aluguéis e suas formas de pagamento. Por isso é ele quem responde `verificarPodeAlugar()` (regras RN01 e RN08) e `obterFormaPagamentoPrincipal()`.
   - `Bicicleta` conhece sua situação e sua reserva. Por isso responde `verificarDisponibilidadePara(ciclista)` (regra RN04) e executa `retirar()`, que muda o próprio estado para "em uso".
   - `Tarifa` conhece os valores. Por isso calcula `valorPreAutorizacao()`, em vez de o controlador buscar valores soltos e fazer contas.
-- **Por quê:** atribuir a responsabilidade a quem tem a informação evita que o controlador acesse os dados internos dos objetos (os chamados getters em excesso), mantém as regras de negócio junto dos dados que elas usam e facilita a manutenção. Se uma regra mudar, por exemplo se for incluído um limite de aluguéis diários, a mudança fica concentrada em `Ciclista`.
+
 
 #### Creator
 
 - **Como foi aplicado:** o `Aluguel` é criado pelo `Ciclista` (`iniciarAluguel`), conforme a mensagem `new Aluguel(...)` do diagrama.
-- **Por quê:** pelo modelo de domínio (TG2), o `Ciclista` agrega e registra seus aluguéis, e possui os dados necessários para inicializar o novo aluguel. Ele também é o objeto que precisa saber se já existe um aluguel ativo (RN01), o que reforça o encaixe. O controlador não precisa saber como um `Aluguel` é construído.
+
 
 #### Baixo Acoplamento
 
@@ -148,7 +146,7 @@ classDiagram
   - O controlador depende de **interfaces** (`GatewayPagamento`, `ServicoTrava`, repositórios), não de classes concretas.
   - As classes de domínio (`Ciclista`, `Bicicleta`, `Aluguel`, `Tarifa`) não conhecem banco de dados, HTTP, nem o protocolo da trava.
   - `Ciclista` conversa com `Aluguel` e `Bicicleta`, que já são seus colaboradores no modelo de domínio, sem criar novas dependências.
-- **Por quê:** o acoplamento baixo reduz o impacto de mudanças, facilita testes (é possível trocar o gateway por uma versão de teste) e favorece a reutilização. Isso atende diretamente aos critérios de qualidade de manutenibilidade e escalabilidade do TG1 e ao requisito SUP04 do TG3.
+
 
 #### Alta Coesão
 
