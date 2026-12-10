@@ -21,68 +21,90 @@ Os nomes das classes de domínio (`Ciclista`, `Bicicleta`, `Aluguel`, `Tarifa`, 
 ## 2. Diagrama de sequência de projeto
 
 ```mermaid
-sequenceDiagram
-    autonumber
-    actor U as Ciclista (ator)
-    participant App as AppMovel
-    participant Ctrl as IniciarAluguelController
-    participant RCic as RepositorioCiclista
-    participant RTar as RepositorioTarifa
-    participant Cic as Ciclista
-    participant Bic as Bicicleta
-    participant GW as GatewayPagamento
-    participant Tr as ServicoTrava
-    participant Alu as Aluguel
-    
+classDiagram
+    direction LR
 
-    U->>App: escaneia QR Code
-    App->>Ctrl: iniciarAluguel(ciclistaId, codigoQR)
+    class IniciarAluguelController {
+        +iniciarAluguel(ciclistaId, codigoQR) DadosAluguel
+    }
 
-    Ctrl->>RCic: buscarPorId(ciclistaId)
-    RCic-->>Ctrl: ciclista
-    Ctrl->>RBic: buscarPorCodigoQR(codigoQR)
-    RBic-->>Ctrl: bicicleta
+    class Ciclista {
+        -situacao
+        -formasPagamento
+        -alugueis
+        +verificarPodeAlugar()
+        +obterFormaPagamentoPrincipal() FormaPagamento
+        +iniciarAluguel(bicicleta, tarifa, autorizacao) Aluguel
+    }
+    class Bicicleta {
+        -codigoQR
+        -situacao
+        +verificarDisponibilidadePara(ciclista)
+        +retirar()
+        +marcarSuspeitaDefeito()
+    }
+    class Aluguel {
+        -dataHoraInicio
+        -autorizacao
+        -situacao
+        +Aluguel(ciclista, bicicleta, tarifa, autorizacao)
+    }
+    class Tarifa {
+        -valorDesbloqueio
+        -valorPorMinuto
+        +valorPreAutorizacao() Dinheiro
+    }
+    class FormaPagamento {
+        -token
+        -principal
+    }
 
-    Ctrl->>Cic: verificarPodeAlugar()
-    alt aluguel ativo, pendência ou conta bloqueada (E2, E3)
-        Cic-->>Ctrl: AluguelNaoPermitidoException
-        Ctrl-->>App: erro com motivo
-        App-->>U: exibe motivo e orientação
-    else ciclista apto
-        Cic-->>Ctrl: ok
-        Ctrl->>Bic: verificarDisponibilidadePara(ciclista)
-        alt bicicleta indisponível (E1)
-            Bic-->>Ctrl: BicicletaIndisponivelException
-            Ctrl-->>App: erro e sugestão de outras bicicletas
-            App-->>U: exibe bicicletas próximas
-        else bicicleta disponível ou reservada para o ciclista
-            Bic-->>Ctrl: ok
-            Ctrl->>Cic: obterFormaPagamentoPrincipal()
-            Cic-->>Ctrl: formaPagamento
-            Ctrl->>RTar: obterVigente(dataHora)
-            RTar-->>Ctrl: tarifa
-            Ctrl->>GW: preAutorizar(formaPagamento, tarifa.valorPreAutorizacao)
-            alt recusado ou gateway indisponível (E4, E5)
-                GW-->>Ctrl: PagamentoRecusadoException
-                Ctrl-->>App: erro de pagamento
-                App-->>U: permite trocar o cartão ou tentar de novo
-                else trava confirmada
-                    Tr-->>Ctrl: confirmacao
-                    Ctrl->>Cic: iniciarAluguel(bicicleta, tarifa, autorizacao)
-                    Cic->>Alu: new Aluguel(ciclista, bicicleta, tarifa, autorizacao)
-                    Alu-->>Cic: aluguel
-                    Cic->>Bic: retirar()
-                    Cic-->>Ctrl: aluguel
-                    Ctrl->>RAlu: salvar(aluguel)
-                    Ctrl->>RBic: salvar(bicicleta)
-                    Ctrl-->>App: DadosAluguel(inicio, tarifa)
-                    App-->>U: exibe aluguel em andamento
-                end
-            end
-        end
-    end
+    class GatewayPagamento {
+        <<interface>>
+        +preAutorizar(forma, valor) Autorizacao
+        +cancelarPreAutorizacao(autorizacao)
+    }
+    class GatewayPagamentoAdapter
+    class ServicoTrava {
+        <<interface>>
+        +destravar(bicicleta) Confirmacao
+    }
+    class ServicoTravaAdapter
+
+    class RepositorioCiclista {
+        <<interface>>
+        +buscarPorId(id) Ciclista
+    }
+    class RepositorioBicicleta {
+        <<interface>>
+        +buscarPorCodigoQR(codigo) Bicicleta
+        +salvar(bicicleta)
+    }
+    class RepositorioTarifa {
+        <<interface>>
+        +obterVigente(dataHora) Tarifa
+    }
+    class RepositorioAluguel {
+        <<interface>>
+        +salvar(aluguel)
+    }
+
+    IniciarAluguelController ..> RepositorioCiclista
+    IniciarAluguelController ..> RepositorioBicicleta
+    IniciarAluguelController ..> RepositorioTarifa
+    IniciarAluguelController ..> RepositorioAluguel
+    IniciarAluguelController ..> GatewayPagamento
+    IniciarAluguelController ..> ServicoTrava
+    IniciarAluguelController ..> Ciclista
+    IniciarAluguelController ..> Bicicleta
+
+    Ciclista "1" o-- "*" Aluguel
+    Ciclista "1" o-- "*" FormaPagamento
+    Aluguel "*" --> "1" Bicicleta
+    Aluguel "*" --> "1" Tarifa
+    GatewayPagamento <|.. GatewayPagamentoAdapter
+    ServicoTrava <|.. ServicoTravaAdapter
 ```
-
 ---
 
 ## 4. Aplicação dos padrões GRASP
