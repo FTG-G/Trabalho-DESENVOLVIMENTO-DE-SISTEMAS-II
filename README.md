@@ -27,14 +27,13 @@ sequenceDiagram
     participant App as AppMovel
     participant Ctrl as IniciarAluguelController
     participant RCic as RepositorioCiclista
-    participant RBic as RepositorioBicicleta
     participant RTar as RepositorioTarifa
     participant Cic as Ciclista
     participant Bic as Bicicleta
     participant GW as GatewayPagamento
     participant Tr as ServicoTrava
     participant Alu as Aluguel
-    participant RAlu as RepositorioAluguel
+    
 
     U->>App: escaneia QR Code
     App->>Ctrl: iniciarAluguel(ciclistaId, codigoQR)
@@ -67,14 +66,6 @@ sequenceDiagram
                 GW-->>Ctrl: PagamentoRecusadoException
                 Ctrl-->>App: erro de pagamento
                 App-->>U: permite trocar o cartão ou tentar de novo
-            else pré-autorizado
-                GW-->>Ctrl: autorizacao
-                Ctrl->>Tr: destravar(bicicleta)
-                alt sem confirmação da trava (E6)
-                    Tr-->>Ctrl: FalhaDestravamentoException
-                    Ctrl->>GW: cancelarPreAutorizacao(autorizacao)
-                    Ctrl->>Bic: marcarSuspeitaDefeito()
-                    Ctrl-->>App: erro e sugestão de outra bicicleta
                 else trava confirmada
                     Tr-->>Ctrl: confirmacao
                     Ctrl->>Cic: iniciarAluguel(bicicleta, tarifa, autorizacao)
